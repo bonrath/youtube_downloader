@@ -3,6 +3,8 @@ import { create } from 'youtube-dl-exec';
 import path from 'path';
 import fs from 'fs';
 
+import { setupCookies } from '@/utils/cookies';
+
 const binaryName = process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp';
 const binaryPath = path.join(process.cwd(), 'node_modules', 'youtube-dl-exec', 'bin', binaryName);
 const youtubedl = create(binaryPath);
@@ -11,6 +13,7 @@ const YT_REGEX = /^(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed
 
 export async function POST(req: NextRequest) {
   try {
+    setupCookies();
     const { url } = await req.json();
 
     if (!url || !YT_REGEX.test(url)) {

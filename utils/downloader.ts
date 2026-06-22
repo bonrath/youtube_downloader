@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { create } from 'youtube-dl-exec';
 import { updateDownload, getDownloadById } from './db';
+import { setupCookies } from './cookies';
 
 const binaryName = process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp';
 const binaryPath = path.join(process.cwd(), 'node_modules', 'youtube-dl-exec', 'bin', binaryName);
@@ -49,6 +50,7 @@ export async function startDownload({
   bitrate = '128k'
 }: StartDownloadParams) {
   try {
+    setupCookies();
     const finalFileExt = isAudioOnly ? 'mp3' : 'mp4';
     const finalFileName = `${id}.${finalFileExt}`;
     const finalFilePath = path.join(downloadsDir, finalFileName);
