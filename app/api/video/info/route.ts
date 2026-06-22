@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { create } from 'youtube-dl-exec';
 import path from 'path';
+import fs from 'fs';
 
 const binaryName = process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp';
 const binaryPath = path.join(process.cwd(), 'node_modules', 'youtube-dl-exec', 'bin', binaryName);
@@ -16,13 +17,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid YouTube URL' }, { status: 400 });
     }
 
-    // Retrieve video metadata in JSON format
-    const info = await youtubedl(url, {
+    // Retrieve video metadata in JSON format (checking for cookies file to bypass bot restrictions)
+    const cookiesPath = path.join(process.cwd(), 'cookies.txt');
+    const hasCookies = fs.existsSync(cookiesPath);
+
+    const options: any = {
       dumpSingleJson: true,
       noCheckCertificates: true,
       noWarnings: true,
       preferFreeFormats: true,
-    }) as any;
+    };
+
+    if (hasCookies) {
+      options.cookies = cookiesPath;
+    }
+
+    const info = await youtubedl(url, options) as any;
 
     if (!info) {
       return NextResponse.json({ error: 'Could not fetch video information' }, { status: 404 });

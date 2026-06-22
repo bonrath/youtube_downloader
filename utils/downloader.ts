@@ -53,12 +53,19 @@ export async function startDownload({
     const finalFileName = `${id}.${finalFileExt}`;
     const finalFilePath = path.join(downloadsDir, finalFileName);
 
+    const cookiesPath = path.join(process.cwd(), 'cookies.txt');
+    const hasCookies = fs.existsSync(cookiesPath);
+
     let options: any = {
       output: path.join(downloadsDir, `${id}.%(ext)s`),
       noCheckCertificates: true,
       noWarnings: true,
       ffmpegLocation: ffmpegPath,
     };
+
+    if (hasCookies) {
+      options.cookies = cookiesPath;
+    }
 
     if (isAudioOnly) {
       options = {
